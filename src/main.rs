@@ -1,4 +1,5 @@
 use std::io;
+use std::error::Error;
 
 // f(x) = (x-1)^2 - 2
 // f'(x) = d/dx[(x-1)^2] = 2(x-1)
@@ -57,27 +58,21 @@ fn newton(f: fn(f64) -> f64, x0: f64, tol: f64) -> Result<f64,String> {
 
 }
 
-fn main() {
+fn main() -> Result<(),Box<dyn Error>> {
 
     // Ask the user for an initial guess.
     println!("Enter an initial guess for the root.");
     let mut input = String::new();
-    io::stdin()
-        .read_line(&mut input)
-        .expect("Failed to read line.");
+    io::stdin().read_line(&mut input)?;
 
     // Parse.
-    let x0: f64 = match input.trim().parse() {
-        Ok(num) => num,
-        Err(_) => panic!("Invalid input."),
-    };
+    let x0: f64 = input.trim().parse()?;
     println!("You entered {x0:.4} as the initial guess.\n");
 
     // Call Newton's method.
-    let root = match newton(f,x0,1.0e-3) {
-        Ok(r) => r,
-        Err(e) => panic!("Newton's method failed with error: {}", e),
-    };
+    let root = newton(f,x0,1.0e-3)?;
     println!("\nRoot found at {}\n", root);
+
+    Ok(())
 
 }
